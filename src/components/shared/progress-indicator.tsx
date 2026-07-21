@@ -24,9 +24,9 @@ export function ProgressIndicator({
       className={cn("w-full", className)}
     >
       {hideLabel ? null : (
-        <div className="mb-1 flex items-center justify-between gap-2">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="text-sm font-medium text-muted-foreground">{label ?? "Progress"}</span>
-          <span className="text-sm font-semibold text-foreground" aria-hidden="true">
+          <span className="text-base font-semibold text-foreground" aria-hidden="true">
             {clamped}%
           </span>
         </div>
@@ -34,7 +34,7 @@ export function ProgressIndicator({
       <ProgressPrimitive.Track
         className={cn(
           "relative flex w-full items-center overflow-hidden rounded-full bg-muted",
-          size === "sm" ? "h-2" : "h-3"
+          size === "sm" ? "h-2.5" : "h-3.5"
         )}
       >
         <ProgressPrimitive.Indicator className="h-full rounded-full bg-primary transition-all" />

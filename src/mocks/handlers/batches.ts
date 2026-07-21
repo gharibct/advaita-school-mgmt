@@ -45,21 +45,16 @@ export const batchHandlers = [
       requireRole(request, ["ADMIN"]);
       await withDelay(500);
       const body = (await request.json()) as Partial<Batch>;
-      if (!body.name || !body.schoolId || !body.startDate || !body.endDate) {
-        throw new HandlerError("Batch name, school, start date and end date are required.", 400, "VALIDATION_ERROR");
-      }
-      if (new Date(body.endDate) < new Date(body.startDate)) {
-        throw new HandlerError("End date must not be before start date.", 400, "VALIDATION_ERROR");
+      if (!body.name || !body.schoolId || !body.startDate || !body.durationYears) {
+        throw new HandlerError("Batch name, school, start date and duration are required.", 400, "VALIDATION_ERROR");
       }
       batchCounter += 1;
       const newBatch: Batch = {
         id: `batch-${batchCounter}`,
         schoolId: body.schoolId,
         name: body.name,
-        startYear: body.startYear ?? new Date(body.startDate).getFullYear(),
-        endYear: body.endYear ?? new Date(body.endDate).getFullYear(),
         startDate: body.startDate,
-        endDate: body.endDate,
+        durationYears: body.durationYears,
         description: body.description ?? "",
         status: "ACTIVE",
         createdAt: new Date().toISOString().slice(0, 10),
@@ -76,11 +71,6 @@ export const batchHandlers = [
       const batch = db.batches.find((b) => b.id === params.id);
       if (!batch) throw new HandlerError("Batch not found.", 404, "NOT_FOUND");
       const body = (await request.json()) as Partial<Batch>;
-      const startDate = body.startDate ?? batch.startDate;
-      const endDate = body.endDate ?? batch.endDate;
-      if (new Date(endDate) < new Date(startDate)) {
-        throw new HandlerError("End date must not be before start date.", 400, "VALIDATION_ERROR");
-      }
       Object.assign(batch, body);
       return ok(batch);
     })

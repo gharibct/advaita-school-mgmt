@@ -70,8 +70,8 @@ export const courseHandlers = [
       requireRole(request, ["ADMIN"]);
       await withDelay(500);
       const body = (await request.json()) as Partial<Course>;
-      if (!body.title || !body.batchId || !body.durationYears) {
-        throw new HandlerError("Course title, batch and duration are required.", 400, "VALIDATION_ERROR");
+      if (!body.title || !body.batchId) {
+        throw new HandlerError("Course title and batch are required.", 400, "VALIDATION_ERROR");
       }
       const batch = db.batches.find((b) => b.id === body.batchId);
       if (!batch) throw new HandlerError("Selected batch was not found.", 400, "VALIDATION_ERROR");
@@ -85,7 +85,6 @@ export const courseHandlers = [
         title: body.title,
         textOrBookName: body.textOrBookName ?? body.title,
         description: body.description ?? "",
-        durationYears: body.durationYears,
         displayOrder: siblingCount + 1,
         coverImageUrl: body.coverImageUrl,
         status: body.status ?? "DRAFT",
@@ -142,7 +141,6 @@ export const courseHandlers = [
         title: string;
         textOrBookName?: string;
         description?: string;
-        durationYears: number;
         selections: { videoId: string; title: string; sequence: number }[];
       };
 
@@ -165,7 +163,6 @@ export const courseHandlers = [
         title: body.title,
         textOrBookName: body.textOrBookName ?? body.title,
         description: body.description ?? "",
-        durationYears: body.durationYears ?? 1,
         displayOrder: siblingCount + 1,
         status: "DRAFT",
         createdAt: new Date().toISOString().slice(0, 10),

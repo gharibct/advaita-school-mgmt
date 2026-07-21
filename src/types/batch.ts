@@ -4,10 +4,8 @@ export interface Batch {
   id: string;
   schoolId: string;
   name: string;
-  startYear: number;
-  endYear: number;
   startDate: string;
-  endDate: string;
+  durationYears: number;
   description: string;
   status: ActiveStatus;
   createdAt: string;

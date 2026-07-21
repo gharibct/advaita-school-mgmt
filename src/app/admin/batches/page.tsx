@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Plus, CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ComboSelect, ALL_VALUE } from "@/components/shared/combo-select";
 import { BatchForm } from "@/components/admin/batch-form";
 import { useBatches, useUpdateBatchStatus } from "@/features/batches/hooks";
 import { useSchools } from "@/features/schools/hooks";
@@ -36,11 +38,23 @@ function StatusToggle({ batch }: { batch: Batch }) {
   );
 }
 
-export default function AdminBatchesPage() {
-  const { data, isLoading, isError, refetch } = useBatches();
+function AdminBatchesInner() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const schoolId = searchParams.get("schoolId") ?? ALL_VALUE;
+
+  const { data, isLoading, isError, refetch } = useBatches({
+    schoolId: schoolId === ALL_VALUE ? undefined : schoolId,
+  });
   const schools = useSchools();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingBatch, setEditingBatch] = useState<Batch | undefined>();
+
+  function setSchoolId(id: string) {
+    const params = new URLSearchParams();
+    if (id !== ALL_VALUE) params.set("schoolId", id);
+    router.replace(`/admin/batches${params.toString() ? `?${params}` : ""}`);
+  }
 
   function openCreate() {
     setEditingBatch(undefined);
@@ -52,8 +66,8 @@ export default function AdminBatchesPage() {
     setSheetOpen(true);
   }
 
-  function schoolName(schoolId: string) {
-    return schools.data?.find((s) => s.id === schoolId)?.name ?? schoolId;
+  function schoolName(id: string) {
+    return schools.data?.find((s) => s.id === id)?.name ?? id;
   }
 
   return (
@@ -68,6 +82,14 @@ export default function AdminBatchesPage() {
           Add Batch
         </Button>
       </div>
+
+      <ComboSelect
+        value={schoolId}
+        onValueChange={setSchoolId}
+        options={schools.data?.map((s) => ({ value: s.id, label: s.name })) ?? []}
+        allLabel="All Schools"
+        placeholder="All Schools"
+      />
 
       {isLoading ? (
         <Skeleton className="h-96 w-full rounded-xl" />
@@ -92,7 +114,7 @@ export default function AdminBatchesPage() {
                   <TableCell className="font-medium text-foreground">{batch.name}</TableCell>
                   <TableCell>{schoolName(batch.schoolId)}</TableCell>
                   <TableCell>
-                    {formatDate(batch.startDate)} – {formatDate(batch.endDate)}
+                    {formatDate(batch.startDate)} · {batch.durationYears} yr
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <StatusToggle batch={batch} />
@@ -113,5 +135,13 @@ export default function AdminBatchesPage() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+export default function AdminBatchesPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <AdminBatchesInner />
+    </Suspense>
   );
 }

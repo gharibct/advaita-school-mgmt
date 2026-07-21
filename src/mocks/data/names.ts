@@ -22,13 +22,13 @@ export const CITIES = [
 ] as const;
 
 export const COURSE_TEXTS = [
-  { title: "Bhagavad Gita", years: 4 },
-  { title: "Tattva Bodha", years: 1 },
-  { title: "Upadesa Sara", years: 1 },
-  { title: "Atma Bodha", years: 1 },
-  { title: "Vivekachudamani", years: 2 },
-  { title: "Kena Upanishad", years: 1 },
-  { title: "Katha Upanishad", years: 2 },
+  { title: "Bhagavad Gita" },
+  { title: "Tattva Bodha" },
+  { title: "Upadesa Sara" },
+  { title: "Atma Bodha" },
+  { title: "Vivekachudamani" },
+  { title: "Kena Upanishad" },
+  { title: "Katha Upanishad" },
 ] as const;
 
 export const QUESTION_PROMPTS = [

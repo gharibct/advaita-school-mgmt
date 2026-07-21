@@ -16,28 +16,23 @@ interface CourseCardProps {
 
 export function CourseCard({ course, total, completed, percentage, completionStatus }: CourseCardProps) {
   return (
-    <Card className="py-4">
-      <CardContent className="flex gap-3 px-4">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-accent">
-          <BookOpen className="h-7 w-7 text-accent-foreground" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate text-base font-semibold text-foreground">{course.title}</p>
-              <p className="truncate text-sm text-muted-foreground">{course.textOrBookName}</p>
-            </div>
-            <StatusBadge status={completionStatus} />
+    <Card className="py-3.5">
+      <CardContent className="space-y-2.5 px-4">
+        <div className="flex gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent">
+            <BookOpen className="h-6 w-6 text-accent-foreground" aria-hidden="true" />
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {completed} of {total} classes completed
-          </p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <p className="truncate text-base font-semibold text-foreground">{course.title}</p>
+              <StatusBadge status={completionStatus} />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {completed} of {total} classes completed
+            </p>
+          </div>
         </div>
-      </CardContent>
-      <CardContent className="px-4">
-        <ProgressIndicator percentage={percentage} label="Course progress" size="sm" />
-      </CardContent>
-      <CardContent className="px-4">
+        <ProgressIndicator percentage={percentage} label="Course progress" />
         <Button size="touch" className="w-full" render={<Link href={`/student/courses/${course.id}`} />}>
           Continue
         </Button>

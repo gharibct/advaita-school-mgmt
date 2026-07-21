@@ -70,9 +70,7 @@ export default function AdminCourseDetailsPage({ params }: { params: Promise<{ c
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <p className="text-foreground">{course.data.description || "No description provided."}</p>
-          <p className="text-muted-foreground">
-            Text/Book: {course.data.textOrBookName} &middot; Duration: {course.data.durationYears} year(s)
-          </p>
+          <p className="text-muted-foreground">Text/Book: {course.data.textOrBookName}</p>
         </CardContent>
       </Card>
 

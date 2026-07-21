@@ -1,39 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Plus, BookOpen, ArrowUp, ArrowDown, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ComboSelect, ALL_VALUE } from "@/components/shared/combo-select";
 import { CourseForm } from "@/components/admin/course-form";
 import { useCourses, useReorderCourses, useUpdateCourseStatus } from "@/features/courses/hooks";
 import { useBatches } from "@/features/batches/hooks";
+import { useSchools } from "@/features/schools/hooks";
 import type { Course } from "@/types";
 
-const ALL = "ALL";
+function AdminCoursesInner() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const schoolId = searchParams.get("schoolId") ?? ALL_VALUE;
+  const batchId = searchParams.get("batchId") ?? ALL_VALUE;
 
-export default function AdminCoursesPage() {
-  const [batchId, setBatchId] = useState<string>(ALL);
-  const batches = useBatches();
-  const { data, isLoading, isError, refetch } = useCourses({ batchId: batchId === ALL ? undefined : batchId });
+  const schools = useSchools();
+  const batches = useBatches({ schoolId: schoolId === ALL_VALUE ? undefined : schoolId });
+  const { data, isLoading, isError, refetch } = useCourses({
+    schoolId: schoolId === ALL_VALUE ? undefined : schoolId,
+    batchId: batchId === ALL_VALUE ? undefined : batchId,
+  });
   const reorderCourses = useReorderCourses();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | undefined>();
 
   const sorted = (data ?? []).slice().sort((a, b) => a.displayOrder - b.displayOrder);
+
+  function setSchoolId(id: string) {
+    const params = new URLSearchParams();
+    if (id !== ALL_VALUE) params.set("schoolId", id);
+    router.replace(`/admin/courses${params.toString() ? `?${params}` : ""}`);
+  }
+
+  function setBatchId(id: string) {
+    const params = new URLSearchParams();
+    if (schoolId !== ALL_VALUE) params.set("schoolId", schoolId);
+    if (id !== ALL_VALUE) params.set("batchId", id);
+    router.replace(`/admin/courses${params.toString() ? `?${params}` : ""}`);
+  }
 
   function openCreate() {
     setEditingCourse(undefined);
@@ -45,7 +60,7 @@ export default function AdminCoursesPage() {
   }
 
   function move(index: number, direction: -1 | 1) {
-    if (batchId === ALL) return;
+    if (batchId === ALL_VALUE) return;
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= sorted.length) return;
     const reordered = [...sorted];
@@ -75,19 +90,22 @@ export default function AdminCoursesPage() {
         </div>
       </div>
 
-      <Select value={batchId} onValueChange={(v) => setBatchId(v ?? ALL)}>
-        <SelectTrigger className="w-64">
-          <SelectValue placeholder="All Batches" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>All Batches</SelectItem>
-          {batches.data?.map((b) => (
-            <SelectItem key={b.id} value={b.id}>
-              {b.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="flex flex-wrap gap-2">
+        <ComboSelect
+          value={schoolId}
+          onValueChange={setSchoolId}
+          options={schools.data?.map((s) => ({ value: s.id, label: s.name })) ?? []}
+          allLabel="All Schools"
+          placeholder="All Schools"
+        />
+        <ComboSelect
+          value={batchId}
+          onValueChange={setBatchId}
+          options={batches.data?.map((b) => ({ value: b.id, label: b.name })) ?? []}
+          allLabel="All Batches"
+          placeholder="All Batches"
+        />
+      </div>
 
       {isLoading ? (
         <Skeleton className="h-96 w-full rounded-xl" />
@@ -100,17 +118,16 @@ export default function AdminCoursesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                {batchId !== ALL ? <TableHead className="w-20">Order</TableHead> : null}
+                {batchId !== ALL_VALUE ? <TableHead className="w-20">Order</TableHead> : null}
                 <TableHead>Title</TableHead>
                 <TableHead>Text / Book</TableHead>
-                <TableHead>Duration</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sorted.map((course, index) => (
                 <TableRow key={course.id}>
-                  {batchId !== ALL ? (
+                  {batchId !== ALL_VALUE ? (
                     <TableCell>
                       <div className="flex gap-1">
                         <Button
@@ -140,7 +157,6 @@ export default function AdminCoursesPage() {
                     </Link>
                   </TableCell>
                   <TableCell>{course.textOrBookName}</TableCell>
-                  <TableCell>{course.durationYears} yr</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <StatusBadge status={course.status} />
@@ -166,6 +182,14 @@ export default function AdminCoursesPage() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+export default function AdminCoursesPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <AdminCoursesInner />
+    </Suspense>
   );
 }
 

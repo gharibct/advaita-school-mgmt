@@ -1,17 +1,10 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Plus, PlayCircle, Pencil, Trash2, ArrowUp, ArrowDown, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -21,8 +14,11 @@ import { ErrorState } from "@/components/shared/error-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog";
 import { YouTubePlayer } from "@/components/shared/youtube-player";
+import { ComboSelect, ALL_VALUE } from "@/components/shared/combo-select";
 import { ClassForm } from "@/components/admin/class-form";
 import { useCourses } from "@/features/courses/hooks";
+import { useBatches } from "@/features/batches/hooks";
+import { useSchools } from "@/features/schools/hooks";
 import {
   useClasses,
   useDeleteClass,
@@ -34,16 +30,44 @@ import type { ClassWithProgress } from "@/features/classes/hooks";
 
 function AdminClassesInner() {
   const searchParams = useSearchParams();
-  const courses = useCourses();
-  const [manualCourseId, setManualCourseId] = useState<string | null>(null);
+  const router = useRouter();
+
+  const schoolId = searchParams.get("schoolId") ?? ALL_VALUE;
+  const batchId = searchParams.get("batchId") ?? ALL_VALUE;
+  const courseIdParam = searchParams.get("courseId") ?? "";
+
+  const schools = useSchools();
+  const batches = useBatches({ schoolId: schoolId === ALL_VALUE ? undefined : schoolId });
+  const courses = useCourses({
+    schoolId: schoolId === ALL_VALUE ? undefined : schoolId,
+    batchId: batchId === ALL_VALUE ? undefined : batchId,
+  });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<ClassWithProgress | undefined>();
   const [previewClass, setPreviewClass] = useState<ClassWithProgress | undefined>();
   const [deletingClass, setDeletingClass] = useState<ClassWithProgress | undefined>();
 
-  const courseId = manualCourseId ?? searchParams.get("courseId") ?? courses.data?.[0]?.id ?? "";
+  const courseId = courseIdParam || courses.data?.[0]?.id || "";
+
+  function setSchoolId(id: string) {
+    const params = new URLSearchParams();
+    if (id !== ALL_VALUE) params.set("schoolId", id);
+    router.replace(`/admin/classes${params.toString() ? `?${params}` : ""}`);
+  }
+
+  function setBatchId(id: string) {
+    const params = new URLSearchParams();
+    if (schoolId !== ALL_VALUE) params.set("schoolId", schoolId);
+    if (id !== ALL_VALUE) params.set("batchId", id);
+    router.replace(`/admin/classes${params.toString() ? `?${params}` : ""}`);
+  }
+
   function setCourseId(id: string) {
-    setManualCourseId(id);
+    const params = new URLSearchParams();
+    if (schoolId !== ALL_VALUE) params.set("schoolId", schoolId);
+    if (batchId !== ALL_VALUE) params.set("batchId", batchId);
+    if (id) params.set("courseId", id);
+    router.replace(`/admin/classes${params.toString() ? `?${params}` : ""}`);
   }
 
   const classes = useClasses(courseId || undefined);
@@ -85,18 +109,29 @@ function AdminClassesInner() {
         </Button>
       </div>
 
-      <Select value={courseId} onValueChange={(v) => setCourseId(v ?? "")}>
-        <SelectTrigger className="w-72">
-          <SelectValue placeholder="Select a course" />
-        </SelectTrigger>
-        <SelectContent>
-          {courses.data?.map((c) => (
-            <SelectItem key={c.id} value={c.id}>
-              {c.title}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="flex flex-wrap gap-2">
+        <ComboSelect
+          value={schoolId}
+          onValueChange={setSchoolId}
+          options={schools.data?.map((s) => ({ value: s.id, label: s.name })) ?? []}
+          allLabel="All Schools"
+          placeholder="All Schools"
+        />
+        <ComboSelect
+          value={batchId}
+          onValueChange={setBatchId}
+          options={batches.data?.map((b) => ({ value: b.id, label: b.name })) ?? []}
+          allLabel="All Batches"
+          placeholder="All Batches"
+        />
+        <ComboSelect
+          value={courseId}
+          onValueChange={setCourseId}
+          options={courses.data?.map((c) => ({ value: c.id, label: c.title })) ?? []}
+          placeholder="Select a course"
+          triggerClassName="w-72"
+        />
+      </div>
 
       {!courseId ? (
         <EmptyState icon={PlayCircle} title="Select a course" description="Choose a course above to manage its classes." />

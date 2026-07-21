@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -42,8 +43,10 @@ const FILTERS = [
 
 type FilterKey = (typeof FILTERS)[number]["key"];
 
-export default function GeneralQnaPage() {
-  const [filter, setFilter] = useState<FilterKey>("public");
+function GeneralQnaInner() {
+  const searchParams = useSearchParams();
+  const initialFilter = FILTERS.find((f) => f.key === searchParams.get("filter"))?.key ?? "public";
+  const [filter, setFilter] = useState<FilterKey>(initialFilter);
   const [askOpen, setAskOpen] = useState(false);
 
   const queryParams =
@@ -162,5 +165,13 @@ export default function GeneralQnaPage() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+export default function GeneralQnaPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <GeneralQnaInner />
+    </Suspense>
   );
 }

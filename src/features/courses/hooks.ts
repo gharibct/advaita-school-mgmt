@@ -63,7 +63,6 @@ interface CourseFromVideosInput {
   title: string;
   textOrBookName?: string;
   description?: string;
-  durationYears: number;
   selections: { videoId: string; title: string; sequence: number }[];
 }
 

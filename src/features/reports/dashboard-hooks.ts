@@ -10,6 +10,7 @@ export interface StudentDashboard {
   totalClasses: number;
   completedClasses: number;
   continueLearning: { class: Class; courseTitle: string } | null;
+  liveClassToday: { courseTitle: string; time: string } | null;
   courseCards: CourseProgressSummary[];
   pendingClasses: { class: Class; courseTitle: string }[];
   recentClasses: { class: Class; courseTitle: string }[];

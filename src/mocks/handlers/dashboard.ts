@@ -86,6 +86,7 @@ export const dashboardHandlers = [
         totalClasses,
         completedClasses,
         continueLearning,
+        liveClassToday: null,
         courseCards,
         pendingClasses,
         recentClasses,

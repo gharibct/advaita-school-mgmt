@@ -7,7 +7,6 @@ export interface Course {
   title: string;
   textOrBookName: string;
   description: string;
-  durationYears: number;
   displayOrder: number;
   coverImageUrl?: string;
   status: PublishStatus;

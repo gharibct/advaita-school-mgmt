@@ -48,7 +48,6 @@ export function CourseForm({ course, onDone }: CourseFormProps) {
       textOrBookName: course?.textOrBookName ?? "",
       batchId: course?.batchId ?? "",
       description: course?.description ?? "",
-      durationYears: course?.durationYears ?? 1,
     },
   });
 
@@ -58,7 +57,6 @@ export function CourseForm({ course, onDone }: CourseFormProps) {
       textOrBookName: course?.textOrBookName ?? "",
       batchId: course?.batchId ?? "",
       description: course?.description ?? "",
-      durationYears: course?.durationYears ?? 1,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course?.id]);
@@ -135,25 +133,6 @@ export function CourseForm({ course, onDone }: CourseFormProps) {
                     ))}
                   </SelectContent>
                 </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="durationYears"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Duration (years)</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={4}
-                    value={field.value}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                  />
-                </FormControl>
                 <FormMessage />
               </FormItem>
             )}

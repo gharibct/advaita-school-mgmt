@@ -15,7 +15,6 @@ export const courses: Course[] = batches.flatMap((batch, batchIndex) => {
     title: text.title,
     textOrBookName: text.title,
     description: `A structured study of ${text.title}, covering key verses and their meaning with practical reflection for daily life.`,
-    durationYears: text.years,
     displayOrder: i + 1,
     status: batchIndex % 7 === 6 && i === courseCount - 1 ? "DRAFT" : "PUBLISHED",
     createdAt: batch.createdAt,

@@ -45,7 +45,7 @@ export function BatchForm({ batch, onDone }: BatchFormProps) {
       name: batch?.name ?? "",
       schoolId: batch?.schoolId ?? "",
       startDate: batch?.startDate ?? "",
-      endDate: batch?.endDate ?? "",
+      durationYears: batch?.durationYears ?? 1,
       description: batch?.description ?? "",
     },
   });
@@ -55,7 +55,7 @@ export function BatchForm({ batch, onDone }: BatchFormProps) {
       name: batch?.name ?? "",
       schoolId: batch?.schoolId ?? "",
       startDate: batch?.startDate ?? "",
-      endDate: batch?.endDate ?? "",
+      durationYears: batch?.durationYears ?? 1,
       description: batch?.description ?? "",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,12 +131,18 @@ export function BatchForm({ batch, onDone }: BatchFormProps) {
             />
             <FormField
               control={form.control}
-              name="endDate"
+              name="durationYears"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>End Date</FormLabel>
+                  <FormLabel>Duration (years)</FormLabel>
                   <FormControl>
-                    <Input {...field} type="date" />
+                    <Input
+                      type="number"
+                      min={1}
+                      max={4}
+                      value={field.value}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

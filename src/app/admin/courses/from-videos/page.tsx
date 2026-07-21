@@ -47,7 +47,6 @@ export default function CreateCourseFromVideosPage() {
       textOrBookName: "",
       batchId: "",
       description: "",
-      durationYears: 1,
       selections: [],
     },
   });
@@ -145,19 +144,6 @@ export default function CreateCourseFromVideosPage() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="durationYears"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Duration (years)</FormLabel>
-                    <FormControl>
-                      <Input type="number" min={1} max={4} value={field.value} onChange={(e) => field.onChange(Number(e.target.value))} />
-                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
