@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vedanta Learning (Prototype)
+
+A frontend-only prototype for a Vedanta learning application, built for **Vedanta Study Centre**. This is a UX/navigation prototype — there is no real backend, database, or authentication. All data is mocked and served through MSW (Mock Service Worker) directly in the browser.
+
+See [`README_Vedanta_Learning_App_Prototype.md`](./README_Vedanta_Learning_App_Prototype.md) for the full product specification this prototype implements.
+
+## Tech Stack
+
+- Next.js (App Router) + TypeScript (strict)
+- Tailwind CSS + shadcn/ui
+- TanStack Query (server-state simulation)
+- Zustand (lightweight client state: auth session, UI preferences)
+- React Hook Form + Zod (validation)
+- MSW (mock REST API, in-browser)
+- Storybook (component documentation)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You will land on `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Mock accounts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Role    | Email                 | Password   |
+| ------- | ---------------------- | ---------- |
+| Student | student@example.com    | password   |
+| Guru    | guru@example.com       | password   |
+| Admin   | admin@example.com      | password   |
 
-## Learn More
+All other generated students and Gurus (see `src/mocks/data/users.ts`) also use the password `password`.
 
-To learn more about Next.js, take a look at the following resources:
+## Other scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build            # production build
+npm run start             # run the production build
+npm run lint               # eslint
+npm run storybook          # component explorer at http://localhost:6006
+npm run build-storybook   # static Storybook build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```text
+src/
+  app/            # Next.js routes (login, student/*, guru/*, admin/*)
+  components/
+    ui/           # shadcn/ui primitives
+    shared/       # cross-role reusable components (StatusBadge, EmptyState, AppShell, ...)
+    student/      # student-only components (CourseCard, MobileBottomNav, ...)
+    guru/         # guru-only components
+    admin/        # admin-only components (entity forms)
+  features/       # per-domain TanStack Query hooks (auth, schools, courses, questions, ...)
+  hooks/          # generic reusable hooks
+  lib/            # api client, formatting, progress calculations, cn()
+  mocks/
+    data/         # seeded mock data generators (5 schools, 35+ students, 460+ classes, ...)
+    handlers/     # MSW request handlers (the "mock backend")
+  schemas/        # Zod validation schemas
+  stores/         # Zustand stores (auth, UI preferences)
+  types/          # shared TypeScript types / data model
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes on the mock backend
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- All `/api/*` requests are intercepted in the browser by MSW (`src/mocks/browser.ts`); nothing leaves the browser and no real server is used.
+- The mock "database" lives in memory (`src/mocks/data`) and resets whenever the page is fully reloaded.
+- Role-based access is enforced inside the MSW handlers (e.g. a Guru only ever sees their assigned school's data; a Student only ever sees their batch).
+- YouTube video IDs in the mock data are synthetic placeholders (per the product spec) and are not expected to resolve to real videos — they demonstrate the embed pattern (`youtube-nocookie.com`), not real content.
+
+## Responsive targets
+
+- Student flows are optimized for mobile (tested down to 360px width) with a bottom tab bar and no sidebar.
+- Guru and Admin flows use a responsive sidebar + top bar layout, optimized for 1024px+ but usable on a mobile viewport via a slide-out menu.
